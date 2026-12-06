@@ -21,3 +21,9 @@ Este repo contiene el agente (skills en `.claude/skills/`) y las webs de prueba 
 - anthropics/skills @ c82f95b: frontend-design, webapp-testing
 - addyosmani/web-quality-skills @ afa8da9 (MIT): web-quality-audit, accessibility, seo, performance, core-web-vitals, best-practices
 - vercel-labs/agent-skills @ 5a37a63 (MIT): web-design-guidelines
+
+## Auka (sites/auka/): versión en 3 idiomas
+- Español en `sites/auka/`, inglés en `sites/auka/en/`, portugués en `sites/auka/pt/`.
+- No editar los `index.html` a mano: se generan con `python3 tools/generar-auka.py` (textos estáticos de los 3 idiomas).
+- Precios, excursiones y textos dinámicos: `sites/auka/auka.js` (objeto `PRECIOS` y `TEXTOS`). Estilos: `sites/auka/auka.css`.
+- Después de cualquier cambio, regenerar y probar las tres versiones.
