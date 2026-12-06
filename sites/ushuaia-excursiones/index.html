@@ -132,6 +132,12 @@
   .precio small { display: block; font: 400 .8125rem var(--texto); color: #A9C3CB; }
   .tablero .boton { min-height: 44px; padding: .5rem 1rem; background: #fff; border-color: #fff; color: var(--canal-oscuro); white-space: nowrap; }
   .tablero .boton:hover { background: #E7A1AC; border-color: #E7A1AC; color: var(--basalto); }
+  .garantias { list-style: none; padding: 0; margin: 1.75rem 0 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 2.5rem; max-width: 62rem; }
+  .garantias li { padding-left: 1.25rem; position: relative; color: #C7D9DF; }
+  .garantias li::before { content: ""; position: absolute; left: 0; top: .6em; width: 8px; height: 8px; background: #E7A1AC; border-radius: 50%; }
+  .garantias strong { color: #fff; }
+  .tablero tr.combo td { border-top: 2px solid #E7A1AC; }
+  .total-usd { display: block; text-align: right; font-size: .875rem; color: var(--gris); }
   .nota { font-size: .9375rem; color: #A9C3CB; margin-top: 1.5rem; }
 
   /* Reserva */
@@ -202,6 +208,7 @@
     .precio { font-size: 1.5rem; }
     .precio small { display: inline; margin-left: .4rem; }
     .campos { grid-template-columns: 1fr; }
+    .garantias { grid-template-columns: 1fr; }
     .formulario { padding: 1.25rem; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -287,22 +294,28 @@
   <section class="salidas" id="salidas" aria-labelledby="salidas-titulo">
     <div class="ancho">
       <h2 id="salidas-titulo">Salidas desde Ushuaia</h2>
-      <p class="intro">Todas las excursiones incluyen traslado desde hotel en el centro y guía en español e inglés. Menores de 12 años pagan la mitad; menores de 3, sin cargo.</p>
+      <p class="intro">Precios finales por persona, iguales si reservás hoy o el día antes. Menores de 3 a 11 años pagan la mitad; menores de 3, sin cargo.</p>
+      <ul class="garantias">
+        <li><strong>Traslado desde tu hotel</strong> en todas las excursiones, también en las navegaciones.</li>
+        <li><strong>Cancelación sin cargo</strong> hasta 24 horas antes de la salida.</li>
+        <li><strong>Si el clima suspende la salida</strong>, la reprogramamos o te devolvemos el 100%.</li>
+        <li><strong>Seña del 30%</strong> para reservar; el resto se paga el día de la excursión.</li>
+      </ul>
       <table class="tablero">
-        <caption class="visualmente-oculto">Excursiones disponibles con duración, horario, temporada y precio por adulto</caption>
+        <caption class="visualmente-oculto">Excursiones disponibles con duración, horario, temporada y precio por persona</caption>
         <thead>
           <tr>
             <th scope="col">Excursión</th>
             <th scope="col">Duración</th>
             <th scope="col">Salida</th>
             <th scope="col">Temporada</th>
-            <th scope="col">Por adulto</th>
+            <th scope="col">Por persona</th>
             <th scope="col"><span class="visualmente-oculto">Acción</span></th>
           </tr>
         </thead>
         <tbody id="tablero-cuerpo"></tbody>
       </table>
-      <p class="nota">Precios de referencia en dólares, con impuestos incluidos. La entrada al Parque Nacional y el Tren del Fin del Mundo se pagan aparte.</p>
+      <p class="nota">Precios en pesos argentinos con impuestos y tasa de puerto incluidos. El valor en dólares es aproximado. La entrada al Parque Nacional y el Tren del Fin del Mundo se pagan aparte.</p>
     </div>
   </section>
 
@@ -314,6 +327,7 @@
         <ol class="pasos">
           <li>Completás el formulario y enviás la solicitud por WhatsApp.</li>
           <li>Te confirmamos disponibilidad y te mandamos el link de pago de la seña (30%).</li>
+          <li>Si cancelás hasta 24 horas antes, te devolvemos la seña.</li>
           <li>El resto se paga el día de la excursión, en efectivo o con tarjeta.</li>
         </ol>
       </div>
@@ -363,7 +377,7 @@
 
         <div class="total" aria-live="polite">
           <span class="total-detalle" id="total-detalle">2 adultos</span>
-          <span class="total-cifra" id="total-cifra">USD 0</span>
+          <span><span class="total-cifra" id="total-cifra">$ 0</span><span class="total-usd" id="total-usd"></span></span>
         </div>
         <button class="boton" type="submit">Enviar solicitud de reserva</button>
         <div id="confirmacion" tabindex="-1"></div>
@@ -414,17 +428,23 @@
   // Número de WhatsApp de la agencia (ficticio: reemplazar por el real, solo dígitos con código de país).
   const WHATSAPP = "5492901000000";
 
+  // Precios por persona en pesos (ARS). Referencia de mercado: ver docs/analisis-competencia.md
+  const TIPO_CAMBIO = 1570; // ARS por USD, solo para mostrar el valor aproximado en dólares
   const EXCURSIONES = [
-    { id: "beagle", nombre: "Navegación Canal Beagle", resumen: "Isla de Lobos, Isla de Pájaros y faro Les Eclaireurs, con parada en isla Bridges.", duracion: "3 h", salida: "9:30 y 15:00", temporada: "Todo el año", meses: [], precio: 75, mapa: { x: 600, y: 360, etiqueta: "Faro Les Eclaireurs" } },
-    { id: "pinguinos", nombre: "Pingüinera Isla Martillo y Estancia Harberton", resumen: "Navegación hasta la colonia de pingüinos de Magallanes y visita a la estancia más antigua de la isla.", duracion: "8 h", salida: "8:00", temporada: "Octubre a marzo", meses: [10, 11, 12, 1, 2, 3], precio: 210, mapa: { x: 840, y: 362, etiqueta: "Isla Martillo", izquierda: true } },
-    { id: "parque", nombre: "Parque Nacional Tierra del Fuego", resumen: "Bahía Lapataia, Lago Roca y el final de la Ruta 3, con caminatas cortas por el bosque.", duracion: "5 h", salida: "9:00 y 14:00", temporada: "Todo el año", meses: [], precio: 120, mapa: { x: 150, y: 286, etiqueta: "Bahía Lapataia" } },
-    { id: "lagos", nombre: "Lagos Escondido y Fagnano en 4x4", resumen: "Paso Garibaldi y huella de montaña hasta la costa del Fagnano, con almuerzo de cordero fueguino.", duracion: "8 h", salida: "9:00", temporada: "Todo el año", meses: [], precio: 180, mapa: { x: 710, y: 74, etiqueta: "Lago Fagnano" } },
-    { id: "esmeralda", nombre: "Trekking Laguna Esmeralda", resumen: "9 km ida y vuelta por bosque de lengas y turbales hasta la laguna. Dificultad media.", duracion: "6 h", salida: "9:00", temporada: "Octubre a abril", meses: [10, 11, 12, 1, 2, 3, 4], precio: 95, mapa: { x: 576, y: 156, etiqueta: "Laguna Esmeralda", izquierda: true } },
-    { id: "trineos", nombre: "Trineos con perros y raquetas", resumen: "Paseo en trineo por el valle de Tierra Mayor y caminata con raquetas, con chocolate caliente.", duracion: "4 h", salida: "10:00 y 14:30", temporada: "Junio a septiembre", meses: [6, 7, 8, 9], precio: 140, invierno: true, mapa: { x: 664, y: 122, etiqueta: "Valle de Tierra Mayor" } }
+    { id: "beagle", nombre: "Navegación Canal Beagle hasta el faro", resumen: "Isla de Lobos, Isla de Pájaros y faro Les Eclaireurs en catamarán calefaccionado. Incluye traslado desde tu hotel, tasa de puerto y bebida caliente a bordo.", duracion: "3 h", salida: "9:30 y 15:00", temporada: "Todo el año", meses: [], precio: 112000, mapa: { x: 600, y: 360, etiqueta: "Faro Les Eclaireurs" } },
+    { id: "pinguinos", nombre: "Navegación a la Pingüinera de Isla Martillo", resumen: "Pingüinos magallánicos y papúa a pocos metros, vistos desde la embarcación (no se desembarca). Pasa por el faro. Incluye traslado y tasa de puerto.", duracion: "6 h", salida: "9:00 y 15:00", temporada: "Octubre a marzo", meses: [10, 11, 12, 1, 2, 3], precio: 199000, mapa: { x: 840, y: 362, etiqueta: "Isla Martillo", izquierda: true } },
+    { id: "parque", nombre: "Parque Nacional Tierra del Fuego", resumen: "Bahía Lapataia, Lago Roca y el final de la Ruta 3, con caminatas cortas por el bosque. La entrada al parque se paga aparte.", duracion: "5 h", salida: "8:30 y 14:00", temporada: "Todo el año", meses: [], precio: 105000, mapa: { x: 150, y: 286, etiqueta: "Bahía Lapataia" } },
+    { id: "lagos", nombre: "Lagos Escondido y Fagnano", resumen: "Paso Garibaldi, Lago Escondido y la costa del Fagnano, con parada y café incluido. Almuerzo de cordero fueguino opcional.", duracion: "7 h", salida: "9:00", temporada: "Octubre a mayo", meses: [10, 11, 12, 1, 2, 3, 4, 5], precio: 129000, mapa: { x: 710, y: 74, etiqueta: "Lago Fagnano" } },
+    { id: "esmeralda", nombre: "Trekking Laguna Esmeralda", resumen: "9,4 km ida y vuelta por bosque de lengas y turbales. Dificultad media. Incluye vianda, bastones y grupos de hasta 10 personas.", duracion: "5 h", salida: "9:00", temporada: "Octubre a mayo", meses: [10, 11, 12, 1, 2, 3, 4, 5], precio: 159000, mapa: { x: 576, y: 156, etiqueta: "Laguna Esmeralda", izquierda: true } },
+    { id: "trineos", nombre: "Trineos con perros y raquetas", resumen: "Paseo en trineo por el valle de Tierra Mayor y caminata con raquetas por el bosque nevado, con chocolate caliente.", duracion: "4 h", salida: "10:00 y 14:30", temporada: "Junio a septiembre", meses: [6, 7, 8, 9], precio: 249000, invierno: true, mapa: { x: 664, y: 122, etiqueta: "Valle de Tierra Mayor" } },
+    { id: "combo", nombre: "Combo 3 días: Canal Beagle, Parque Nacional y Lagos", resumen: "Las tres excursiones clásicas en días distintos, con traslados incluidos. Por separado cuestan $ 346.000.", duracion: "3 días", salida: "Según cada excursión", temporada: "Octubre a mayo", meses: [10, 11, 12, 1, 2, 3, 4, 5], precio: 294000, combo: true }
   ];
 
   const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-  const usd = n => "USD " + n.toLocaleString("es-AR");
+  const formatoARS = new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
+  const formatoUSD = new Intl.NumberFormat("es-AR", { maximumFractionDigits: 0 });
+  const ars = n => formatoARS.format(n);
+  const usdAprox = n => "≈ USD " + formatoUSD.format(Math.round(n / TIPO_CAMBIO));
   const $ = s => document.querySelector(s);
 
   const mapa = $("#mapa");
@@ -434,7 +454,7 @@
   const form = $("#formulario");
 
   // Botones del mapa
-  EXCURSIONES.forEach(e => {
+  EXCURSIONES.filter(e => e.mapa).forEach(e => {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "punto" + (e.mapa.izquierda ? " izquierda" : "");
@@ -453,12 +473,13 @@
   EXCURSIONES.forEach(e => {
     const tr = document.createElement("tr");
     tr.dataset.id = e.id;
+    if (e.combo) tr.className = "combo";
     tr.innerHTML = `
       <td><span class="excursion-nombre"></span><span class="excursion-resumen"></span></td>
       <td data-col="Duración">${e.duracion}</td>
       <td data-col="Salida">${e.salida}</td>
       <td><span class="temporada${e.invierno ? " invierno" : ""}">${e.temporada}</span></td>
-      <td><span class="precio">${usd(e.precio)}<small>por adulto</small></span></td>
+      <td><span class="precio">${ars(e.precio)}<small>${usdAprox(e.precio)}</small></span></td>
       <td><a class="boton" href="#reserva">Reservar</a></td>`;
     tr.querySelector(".excursion-nombre").textContent = e.nombre;
     tr.querySelector(".excursion-resumen").textContent = e.resumen;
@@ -469,7 +490,7 @@
 
     const opt = document.createElement("option");
     opt.value = e.id;
-    opt.textContent = `${e.nombre} (${usd(e.precio)})`;
+    opt.textContent = `${e.nombre} (${ars(e.precio)})`;
     select.appendChild(opt);
   });
   select.insertAdjacentHTML("afterbegin", '<option value="">Elegí una excursión</option>');
@@ -485,7 +506,7 @@
       detalle.innerHTML = "";
       const fuerte = document.createElement("strong");
       fuerte.textContent = e.nombre;
-      detalle.append(fuerte, `: ${e.duracion}, salida ${e.salida}, desde ${usd(e.precio)}.`);
+      detalle.append(fuerte, `: ${e.duracion}, salida ${e.salida}, ${ars(e.precio)} por persona.`);
       select.value = id;
       limpiarError(select);
       actualizar();
@@ -513,7 +534,8 @@
     const partes = [`${adultos} ${adultos === 1 ? "adulto" : "adultos"}`];
     if (menores) partes.push(`${menores} ${menores === 1 ? "menor" : "menores"}`);
     $("#total-detalle").textContent = partes.join(" y ") + (e ? "" : ", sin excursión elegida");
-    $("#total-cifra").textContent = usd(total);
+    $("#total-cifra").textContent = ars(total);
+    $("#total-usd").textContent = total ? usdAprox(total) : "";
 
     const aviso = $("#aviso-temporada");
     if (fueraDeTemporada(e, fecha.value)) {
@@ -570,7 +592,7 @@
       `Excursión: ${e.nombre}`,
       `Fecha: ${fechaTexto}`,
       `Personas: ${personas}`,
-      `Total estimado: ${usd(total)}`,
+      `Total estimado: ${ars(total)}`,
       `Nombre: ${nombre.value.trim()}`,
       `Email: ${email.value.trim()}`,
       hotel && `Alojamiento: ${hotel}`,
@@ -590,7 +612,7 @@
         <a class="boton" target="_blank" rel="noopener">Enviar por WhatsApp</a>
       </div>`;
     const dds = conf.querySelectorAll("dd");
-    [e.nombre, fechaTexto, personas, usd(total)].forEach((t, i) => dds[i].textContent = t);
+    [e.nombre, fechaTexto, personas, ars(total)].forEach((t, i) => dds[i].textContent = t);
     conf.querySelector("a").href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
     conf.focus();
   });
