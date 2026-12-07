@@ -12,6 +12,16 @@ const MAPA = {
   esmeralda: { x: 576, y: 156, izquierda: true }
 };
 const MESES_TEMPORADA = { pinguinos: [10, 11, 12, 1, 2, 3] };
+// Fotos de Wikimedia Commons con licencia libre: autores y licencias en el pie de cada página.
+// Archivos en fotos/<id>-400.webp y fotos/<id>-800.webp (recorte 3:2).
+const FOTOS = ["lagos", "lobos", "pinguinos", "parque", "esmeralda", "paquete3"];
+const BASE = new URL(".", document.currentScript.src).href;
+
+const ALT = {
+  es: { lagos: "Vista del Lago Escondido desde el Paso Garibaldi, con el camino de montaña entre el bosque", lobos: "Lobos marinos y cormoranes sobre las rocas de una isla del Canal Beagle, con la cordillera de fondo", pinguinos: "Colonia de pingüinos magallánicos en la costa de Isla Martillo", parque: "Bahía Lapataia vista entre árboles del Parque Nacional Tierra del Fuego", esmeralda: "Laguna Esmeralda rodeada de montañas con nieve", paquete3: "Ushuaia vista desde el Canal Beagle, con los montes Martial nevados detrás" },
+  en: { lagos: "Lake Escondido seen from Garibaldi Pass, with the mountain road winding through the forest", lobos: "Sea lions and cormorants on the rocks of a Beagle Channel island, with mountains behind", pinguinos: "Colony of Magellanic penguins on the shore of Martillo Island", parque: "Lapataia Bay seen through the trees of Tierra del Fuego National Park", esmeralda: "Laguna Esmeralda surrounded by snowy mountains", paquete3: "Ushuaia seen from the Beagle Channel, with the snowy Martial range behind" },
+  pt: { lagos: "Lago Escondido visto do Passo Garibaldi, com a estrada de montanha entre a floresta", lobos: "Lobos-marinhos e cormorões nas rochas de uma ilha do Canal Beagle, com a cordilheira ao fundo", pinguinos: "Colônia de pinguins-de-magalhães na costa da Ilha Martillo", parque: "Baía Lapataia vista entre as árvores do Parque Nacional Terra do Fogo", esmeralda: "Laguna Esmeralda cercada de montanhas com neve", paquete3: "Ushuaia vista do Canal Beagle, com os montes Martial nevados ao fundo" }
+};
 
 const TEXTOS = {
   es: {
@@ -122,11 +132,19 @@ EXCURSIONES.forEach(e => {
     ? `<span class="precio">${ars(e.precio)}<small>${usdAprox(e.precio)}</small></span>`
     : `<span class="precio consultar">${T.consultar}</span>`;
   tr.innerHTML = `
-    <td><span class="excursion-nombre"></span><span class="excursion-resumen"></span></td>
+    <td><div class="excursion"><img width="400" height="267" loading="lazy" decoding="async" sizes="(max-width: 720px) 100vw, 168px"><div><span class="excursion-nombre"></span><span class="excursion-resumen"></span></div></div></td>
     <td data-col="${COLUMNAS[0]}"></td><td data-col="${COLUMNAS[1]}"></td>
     <td><span class="temporada"></span></td>
     <td>${precio}</td>
     <td><a class="boton" href="#reserva"></a></td>`;
+  const img = tr.querySelector(".excursion img");
+  if (FOTOS.includes(e.id)) {
+    img.src = `${BASE}fotos/${e.id}-400.webp`;
+    img.srcset = `${BASE}fotos/${e.id}-400.webp 400w, ${BASE}fotos/${e.id}-800.webp 800w`;
+    img.alt = (ALT[IDIOMA] || ALT.es)[e.id];
+  } else {
+    img.remove();
+  }
   tr.querySelector(".excursion-nombre").textContent = e.nombre;
   tr.querySelector(".excursion-resumen").textContent = e.resumen;
   tr.querySelectorAll("td[data-col]")[0].textContent = e.duracion;

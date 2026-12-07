@@ -111,6 +111,12 @@ p { margin: 0 0 1rem; max-width: var(--medida); }
 .tablero tr.elegida td { background: var(--marino-2); }
 .tablero tr.elegida td:first-child { box-shadow: inset 4px 0 0 var(--sol); padding-left: 1rem; }
 .tablero tr.paquete td { border-top: 2px solid var(--sol); }
+.tablero td:first-child { width: 44%; }
+.excursion { display: grid; grid-template-columns: 168px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+.excursion img { width: 168px; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 8px; background: #1B4670; }
+.creditos { grid-column: 1 / -1; border-top: 1px solid #1B4670; padding-top: 1.25rem; font-size: .8125rem; color: #A9C9E0; }
+.creditos p { max-width: none; margin-bottom: .25rem; }
+.creditos a { color: #CFE6F4; }
 .excursion-nombre { font-family: var(--display); font-weight: 700; font-size: 1.25rem; line-height: 1.2; color: #fff; display: block; }
 .excursion-resumen { display: block; color: #CFE6F4; font-size: .9375rem; margin-top: .35rem; max-width: 48ch; }
 .temporada { display: inline-block; font-size: .8125rem; font-weight: 600; padding: .15rem .55rem; border-radius: 99px; background: #1B4670; color: #EAF3FA; white-space: nowrap; }
@@ -192,6 +198,9 @@ input[aria-invalid="true"], select[aria-invalid="true"] { border-color: #9A3412;
   .tablero tr.elegida td, .tablero tr.paquete td { background: transparent; border-top: 0; }
   .tablero tr.paquete { border-top: 2px solid var(--sol); }
   .tablero .boton { margin-top: .75rem; width: 100%; }
+  .tablero td:first-child { width: 100%; }
+  .excursion { grid-template-columns: 1fr; gap: .75rem; }
+  .excursion img { width: 100%; }
   .precio small { display: inline; margin-left: .4rem; }
   .campos { grid-template-columns: 1fr; }
   .formulario { padding: 1.25rem; }

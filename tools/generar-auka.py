@@ -272,6 +272,27 @@ T = {
     },
 }
 
+# Fotos de Wikimedia Commons: (lugar por idioma, autor, licencia, url de la licencia, página del original)
+LICENCIAS = {
+    "CC BY 2.0": "https://creativecommons.org/licenses/by/2.0/",
+    "CC BY 3.0": "https://creativecommons.org/licenses/by/3.0/",
+    "CC BY-SA 2.0": "https://creativecommons.org/licenses/by-sa/2.0/",
+    "CC BY-SA 4.0": "https://creativecommons.org/licenses/by-sa/4.0/",
+}
+CREDITOS = [
+    ({"es": "Lago Escondido", "en": "Lake Escondido", "pt": "Lago Escondido"}, "Hiroki Ogawa", "CC BY 3.0", "https://commons.wikimedia.org/wiki/File:Paso_Garibaldi_Lago_Escondido_Argentina_-_panoramio.jpg"),
+    ({"es": "Lobos marinos", "en": "Sea lions", "pt": "Lobos-marinhos"}, "NTNU Vitenskapsmuseet", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Sea_lions_and_cormorants_(8577730358).jpg"),
+    ({"es": "Pingüinos en Isla Martillo", "en": "Penguins on Martillo Island", "pt": "Pinguins na Ilha Martillo"}, "Liam Quinn", "CC BY-SA 2.0", "https://commons.wikimedia.org/wiki/File:Magellanic_Penguins_(5540800197).jpg"),
+    ({"es": "Bahía Lapataia", "en": "Lapataia Bay", "pt": "Baía Lapataia"}, "Sebastian Werner", "CC BY 2.0", "https://commons.wikimedia.org/wiki/File:Lapataia_Bay.jpg"),
+    ({"es": "Laguna Esmeralda", "en": "Laguna Esmeralda", "pt": "Laguna Esmeralda"}, "Eugeniabaccaro", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:Laguna_Esmeralda_en_oto%C3%B1o.JPG"),
+    ({"es": "Ushuaia", "en": "Ushuaia", "pt": "Ushuaia"}, "W. Bulach", "CC BY-SA 4.0", "https://commons.wikimedia.org/wiki/File:.00_2500_Ushuaia_-_Argentinien.jpg"),
+]
+CREDITOS_TXT = {
+    "es": ("Fotos", "por", "Fotos de Wikimedia Commons, recortadas y redimensionadas."),
+    "en": ("Photos", "by", "Photos from Wikimedia Commons, cropped and resized."),
+    "pt": ("Fotos", "por", "Fotos do Wikimedia Commons, recortadas e redimensionadas."),
+}
+
 IDIOMA_DOCS = {"es": "Español", "en": "English", "pt": "Português"}
 ETIQUETA_IDIOMA = {"es": "ES", "en": "EN", "pt": "PT"}
 NOMBRE_IDIOMA = {"es": "Español", "en": "English", "pt": "Português"}
@@ -305,6 +326,12 @@ def pagina(lang: str) -> str:
     llevar = "\n".join(f"            <li>{escape(p)}</li>" for p in T[lang]["llevar"])
     encuentro = "\n".join(f"          <p><strong>{escape(a)}</strong> {escape(b)}</p>" for a, b in T[lang]["encuentro"])
     clima = "\n".join(f"          <p>{escape(p)}</p>" for p in T[lang]["clima"])
+    titulo_cred, por, nota_cred = CREDITOS_TXT[lang]
+    creditos = "; ".join(
+        f'<a href="{pagina_url}" rel="noopener">{escape(lugar[lang])}</a> {por} {escape(autor)} '
+        f'(<a href="{LICENCIAS[lic]}" rel="noopener license">{lic}</a>)'
+        for lugar, autor, lic, pagina_url in CREDITOS
+    )
 
     return f"""<!DOCTYPE html>
 <html lang="{HTML_LANG[lang]}">
@@ -313,6 +340,7 @@ def pagina(lang: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t['title']}</title>
 <meta name="description" content="{t['description']}">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07294C">
 <link rel="canonical" href="{url}">
 {alternos}
@@ -545,6 +573,10 @@ def pagina(lang: str) -> str:
       <p>WhatsApp <a href="https://wa.me/5492901469111" rel="noopener">+54 2901 469111</a></p>
       <p><a href="mailto:findelmundo@gmail.com">findelmundo@gmail.com</a></p>
       <p>Instagram <a href="https://www.instagram.com/auka_findelmundo/" rel="noopener" translate="no">@auka_findelmundo</a></p>
+    </div>
+    <div class="creditos">
+      <p><strong>{titulo_cred}:</strong> {creditos}.</p>
+      <p>{nota_cred}</p>
     </div>
   </div>
 </footer>

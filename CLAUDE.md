@@ -27,3 +27,6 @@ Este repo contiene el agente (skills en `.claude/skills/`) y las webs de prueba 
 - No editar los `index.html` a mano: se generan con `python3 tools/generar-auka.py` (textos estáticos de los 3 idiomas).
 - Precios, excursiones y textos dinámicos: `sites/auka/auka.js` (objeto `PRECIOS` y `TEXTOS`). Estilos: `sites/auka/auka.css`.
 - Después de cualquier cambio, regenerar y probar las tres versiones.
+- **Auka es privada por ahora**: no se publica en GitHub Pages (el workflow excluye `sites/auka/`) y lleva `noindex`.
+  Se muestra al usuario como artefacto privado de Claude. No volver a publicarla hasta que el usuario lo pida
+  (falta la habilitación de la agencia). Para publicarla: quitar la exclusión del workflow y el `noindex` del generador.

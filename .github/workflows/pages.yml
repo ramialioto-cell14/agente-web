@@ -19,8 +19,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      # Auka no se publica hasta tener la habilitación: se excluye del sitio
+      - name: Preparar sitio sin las webs privadas
+        run: |
+          mkdir _site
+          rsync -a --exclude 'auka/' sites/ _site/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: sites
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
