@@ -306,9 +306,10 @@ def pagina(lang: str) -> str:
         f'<link rel="alternate" hreflang="{HTML_LANG[l]}" href="{BASE_URL + p}">' for l, p in IDIOMAS.items()
     ) + f'\n<link rel="alternate" hreflang="x-default" href="{BASE_URL}">'
     def enlace(l: str) -> str:
+        # Enlaces al archivo exacto: funcionan en GitHub Pages y en la vista previa privada
         if l == lang:
-            return "./"
-        return (("" if lang == "es" else "../") + IDIOMAS[l]) or "./"
+            return "index.html"
+        return ("" if lang == "es" else "../") + IDIOMAS[l] + "index.html"
 
     selector = "".join(
         f'<a href="{enlace(l)}" hreflang="{HTML_LANG[l]}" lang="{HTML_LANG[l]}"'
@@ -339,6 +340,7 @@ def pagina(lang: str) -> str:
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{t['title']}</title>
+<meta name="claude:search" content="Landing de una agencia de turismo de Ushuaia con excursiones por el Canal Beagle, lagos y Parque Nacional. Tiene un mapa esquemático interactivo, un tablero de excursiones con fotos y precios, y un formulario que arma la reserva para WhatsApp. Disponible en español, inglés y portugués.">
 <meta name="description" content="{t['description']}">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#07294C">
@@ -361,7 +363,7 @@ def pagina(lang: str) -> str:
 
 <header class="cabecera">
   <div class="ancho">
-    <a class="marca" href="./" translate="no">
+    <a class="marca" href="index.html" translate="no">
       <img src="{pre}logo-160.webp" width="44" height="58" alt="">
       <span><b>AUKA</b><span>{t['marca_sub']}</span></span>
     </a>
